@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PUDScript 2.0 Playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef3ff;font:15px/1.5 Inter,system-ui,sans-serif}header{padding:17px 22px;border-bottom:1px solid #27334d;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0e1729}h1{font-size:20px;margin:0}small,.muted{color:#9ba9c1}main{max-width:1400px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{border:1px solid #293751;background:#121b2e;border-radius:16px;overflow:hidden}.head{padding:13px 16px;border-bottom:1px solid #293751;display:flex;justify-content:space-between;align-items:center}.body{padding:14px}textarea{width:100%;height:610px;resize:vertical;background:#080e1b;color:#d5e8ff;border:1px solid #2b3a56;border-radius:10px;padding:15px;font:13px/1.65 ui-monospace,Consolas,monospace}button{background:#1d2c47;color:#f5f7ff;border:1px solid #3a4e70;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(120deg,#ffb35b,#f27b46);border:0;color:#26170c}.actions{display:flex;gap:8px;flex-wrap:wrap}.screen{background:#080d18;border:1px solid #31415e;border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.status{margin-top:12px;min-height:46px;padding:10px;background:#0b1323;border:1px solid #2b3952;border-radius:9px;color:#b7c6dc;font-size:13px;white-space:pre-wrap}.docs{font-size:13px;color:#aab8cf;padding:14px 16px;border-top:1px solid #293751}.docs code{color:#ffc17c}@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}textarea{height:420px}header{padding:12px}}
+</style></head><body>
+<header><div><h1>PUDScript 2.0 Playground</h1><small>Write game code · compile · preview</small></div><div class="actions"><button id="example">Load example</button><button id="download">Download .pud</button><button class="primary" id="compile">Compile &amp; run</button></div></header>
+<main><section class="panel"><div class="head"><b>index.pud</b><small>PUDScript source</small></div><div class="body"><textarea id="src" spellcheck="false" aria-label="PUDScript source"></textarea></div><div class="docs">Language v2 supports named entities, variables, event handlers, platform geometry and commands. Controls: arrow keys or WASD.</div></section>
+<section class="panel"><div class="head"><b>Game preview</b><small id="state">Ready</small></div><div class="body"><div class="screen"><canvas id="view" width="960" height="540"></canvas></div><div class="actions" style="margin-top:12px"><button id="restart">Restart</button><button id="pause">Pause</button></div><div class="status" id="log" role="status">Load the example and compile it to start.</div></div><div class="docs">Compiler: <code>PUDScript.compile(source)</code>. The compiler validates source and produces a scene and event bytecode.</div></section></main>
+<script src="pudc.js"></script>
+<script>
+const exampleSource = `## PUDScript 2.0 — a readable game language
+game "Star Collector: PUDScript Edition"
+screen 960 540 "#101827"
+
+let score = 0
+
+player hero {
+  at 80 420
+  size 34 42
+  speed 5
+  jump 12
+  color "#65e6b2"
+}
+
+platform ground {
+  at 0 490
+  size 960 50
+  color "#263b5c"
+}
+
+platform upper_left {
+  at 210 390
+  size 190 18
+  color "#405b82"
+}
+
+platform upper_right {
+  at 510 315
+  size 190 18
+  color "#405b82"
+}
+
+collectible star_one {
+  at 290 350
+  radius 13
+  color "#ffc45e"
+}
+
+collectible star_two {
+  at 590 275
+  radius 13
+  color "#ffc45e"
+}
+
+collectible star_three {
+  at 820 365
+  radius 13
+  color "#ffc45e"
+}
+
+goal exit {
+  at 885 425
+  size 42 65
+  color "#ff865c"
+}
+
+on collect {
+  add score 1
+  message "Star collected!"
+}
+
+on win {
+  message "Amazing! You collected every star."
+}`;
+const src=document.querySelector("#src"),canvas=document.querySelector("#view"),ctx=canvas.getContext("2d"),log=document.querySelector("#log"),state=document.querySelector("#state");let program=null,player={},items=[],keys={},paused=false,done=false,ctxState=null;
+function say(s){log.textContent=s}
+function fire(ev,target){ctxState=PUDScript.fire(program,ev,target,ctxState);if(ctxState.messages.length)say(ctxState.messages[ctxState.messages.length-1]);}
+function restart(){if(!program)return;player={...program.scene.player,vy:0};items=program.scene.collectibles.map(x=>({...x,got:false}));ctxState={variables:{...program.variables},messages:[],sounds:[]};paused=false;done=false;document.querySelector("#pause").textContent="Pause";fire("start","*");state.textContent="Running";draw();}
+function compile(){try{program=PUDScript.compile(src.value);canvas.width=program.scene.screen.width;canvas.height=program.scene.screen.height;restart();say("Compiled successfully. Use arrow keys or WASD. Collect every star and reach the goal.");}catch(e){program=null;state.textContent="Compile error";say(e.message);}}
+function hit(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y}
+function draw(){if(!program)return;const s=program.scene;ctx.fillStyle=s.screen.background;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffffff12";for(let x=0;x<canvas.width;x+=48)for(let y=0;y<canvas.height;y+=48)ctx.fillRect(x,y,1,1);s.platforms.forEach(p=>{ctx.fillStyle=p.color||"#405b82";ctx.fillRect(p.x,p.y,p.width,p.height)});items.forEach(c=>{if(c.got)return;ctx.beginPath();ctx.arc(c.x,c.y,c.radius||12,0,Math.PI*2);ctx.fillStyle=c.color||"#ffc45e";ctx.fill()});ctx.fillStyle=s.goal.color||"#ff865c";ctx.fillRect(s.goal.x,s.goal.y,s.goal.width,s.goal.height);ctx.fillStyle=s.player.color||"#65e6b2";ctx.fillRect(player.x,player.y,player.width,player.height);ctx.fillStyle="#fff";ctx.font="bold 17px system-ui";ctx.fillText("Score: "+ctxState.variables.score,18,28);if(done){ctx.fillStyle="#050a13cc";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 42px system-ui";ctx.fillText("LEVEL COMPLETE",canvas.width/2,canvas.height/2);ctx.textAlign="left";}}
+function update(){if(!program||paused||done)return;const s=program.scene;let ox=player.x,oy=player.y,sp=player.speed||4;if(keys.ArrowLeft||keys.a)player.x-=sp;if(keys.ArrowRight||keys.d)player.x+=sp;if(keys.ArrowUp||keys.w)player.y-=sp;if(keys.ArrowDown||keys.s)player.y+=sp;player.x=Math.max(0,Math.min(canvas.width-player.width,player.x));player.y=Math.max(0,Math.min(canvas.height-player.height,player.y));for(const p of s.platforms)if(hit(player,p)){player.x=ox;player.y=oy;break}for(const c of items){if(!c.got&&hit(player,{x:c.x-c.radius,y:c.y-c.radius,width:c.radius*2,height:c.radius*2})){c.got=true;fire("collect",c.name);}}if(items.every(x=>x.got)&&hit(player,s.goal)){done=true;fire("win","*");state.textContent="Completed";}}
+function loop(){update();draw();requestAnimationFrame(loop)}document.querySelector("#compile").onclick=compile;document.querySelector("#example").onclick=()=>{src.value=exampleSource;compile()};document.querySelector("#restart").onclick=restart;document.querySelector("#pause").onclick=()=>{paused=!paused;document.querySelector("#pause").textContent=paused?"Resume":"Pause";state.textContent=paused?"Paused":"Running"};document.querySelector("#download").onclick=()=>{const a=document.createElement("a"),u=URL.createObjectURL(new Blob([src.value],{type:"text/plain"}));a.href=u;a.download="index.pud";a.click();URL.revokeObjectURL(u)};window.addEventListener("keydown",e=>{keys[e.key]=true});window.addEventListener("keyup",e=>keys[e.key]=false);src.value=exampleSource;compile();loop();
+</script></body></html>
