@@ -1,0 +1,64 @@
+## PUDScript 2.0 — a readable game language
+game "Star Collector: PUDScript Edition"
+screen 960 540 "#101827"
+
+let score = 0
+
+player hero {
+  at 80 420
+  size 34 42
+  speed 5
+  jump 12
+  color "#65e6b2"
+}
+
+platform ground {
+  at 0 490
+  size 960 50
+  color "#263b5c"
+}
+
+platform upper_left {
+  at 210 390
+  size 190 18
+  color "#405b82"
+}
+
+platform upper_right {
+  at 510 315
+  size 190 18
+  color "#405b82"
+}
+
+collectible star_one {
+  at 290 350
+  radius 13
+  color "#ffc45e"
+}
+
+collectible star_two {
+  at 590 275
+  radius 13
+  color "#ffc45e"
+}
+
+collectible star_three {
+  at 820 365
+  radius 13
+  color "#ffc45e"
+}
+
+goal exit {
+  at 885 425
+  size 42 65
+  color "#ff865c"
+}
+
+on collect {
+  add score 1
+  message "Star collected!"
+}
+
+on win {
+  message "Amazing! You collected every star."
+}
