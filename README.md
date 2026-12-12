@@ -1,22 +1,28 @@
 # PUD Studio
 
-PUD Studio is the browser-based starter editor for the PUD game project format.
+PUD Studio is the browser-based game editor and language playground for the PUD game project format.
 
 ## Try it
-Open the GitHub Pages site after Pages is enabled for this repository. The editor loads the root `index.pud`, lets you edit the project, previews it in a canvas runtime, saves a local browser copy, and downloads the source as `index.pud`.
+- Open the PUD v1 editor from the repository's GitHub Pages site.
+- Open the [PUDScript 2.0 Playground](./language/) to write human-readable game code, compile it, and preview the supported scene features.
+- Download your source as `index.pud`.
 
-## PUD v1
-PUD v1 is a JSON-based declarative game format. A project is stored in a file named `index.pud` and begins with `"pud": 1`.
+## PUD v1 compatibility
+PUD v1 is the original JSON-based declarative game format. A v1 project begins with `"pud": 1` and defines a title, screen, player, platforms, collectibles and goal. The original editor remains available for these projects.
 
-Supported properties:
-- `title`: game title.
-- `screen`: canvas width, height and background colour.
-- `player`: x/y position, width, height, speed and colour.
-- `platforms`: solid rectangular platforms.
-- `collectibles`: collectible circular items.
-- `goal`: rectangular exit. The player wins after collecting every item and touching the goal.
+## PUDScript 2.0
+PUDScript 2.0 is the human-readable game programming language for new projects. It adds named entities, variables, event handlers and commands, and compiles into a normalized scene plus event bytecode.
 
-Controls: Arrow keys or WASD.
+- Language specification: [language/README.md](./language/README.md)
+- Compiler: [language/pudc.js](./language/pudc.js)
+- Playground: [language/index.html](./language/index.html)
+- Example: [examples/star-collector.pud](./examples/star-collector.pud)
+- Automated tests: [tests/pudscript.test.cjs](./tests/pudscript.test.cjs)
 
-## Important
-This repository was empty when the starter was added. PUD v1 is therefore the initial format definition for this project, not an existing compiler or established language specification. Future versions can add sprites, scenes, audio, physics, events, enemies and asset references while keeping the `.pud` project file as the source of truth.
+PUDScript's first runtime supports scene geometry, keyboard movement, platforms, collectibles, goal detection and the documented event commands. Gravity/jump physics, audio playback, sprite animation, enemy AI, scene transitions, networking and 3D rendering are future extensions, not features claimed as complete in this release.
+
+## Tests
+Run `node tests/pudscript.test.cjs`. GitHub Actions runs this test suite on pushes and pull requests to `main`.
+
+## Project storage
+Each game should be saved in its own folder under `projects/<game-slug>/`, with its `index.pud`, browser build and README. Do not overwrite existing projects without permission.
