@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PUD Studio — Game Maker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26334d;--text:#edf3ff;--muted:#9aa9c4;--accent:#ff9b45;--green:#69e6b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#29304b 0,#0b1020 48%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0b1020d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#ffb45d,#f06b43);display:grid;place-items:center;color:#1c1720;font-weight:900;font-size:19px}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid var(--line);background:#1a2740;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:650;cursor:pointer}button:hover{border-color:#647ba3;background:#223451}button.primary{background:linear-gradient(135deg,#ffad59,#f07845);border:0;color:#25180f}button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(320px, .95fr) minmax(400px,1.2fr);gap:18px}
+.panel{background:linear-gradient(180deg,#151f34f2,#10182a);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 60px #0003}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head strong{font-size:14px}.hint{color:var(--muted);font-size:12px}
+.editor-wrap{padding:14px}textarea{width:100%;height:520px;resize:vertical;background:#080e1b;border:1px solid #26344e;border-radius:12px;color:#cce6ff;padding:16px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+.editor-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:11px;color:var(--muted);font-size:12px}
+.preview-area{padding:16px}.screen{background:#060b15;border:1px solid #31415f;border-radius:14px;overflow:hidden;position:relative}.screen-top{height:36px;background:#111b2e;border-bottom:1px solid #26334d;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:11px;color:var(--muted)}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101a31;touch-action:none}
+.status{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.message{min-height:42px;padding:10px 12px;background:#0a1221;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}
+.help{padding:16px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.help code{color:#ffc27c}.footer{max-width:1500px;margin:0 auto;padding:0 22px 25px;color:#7e8da8;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#ffc17d;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.editor-wrap textarea{height:360px}header{height:auto;min-height:68px;padding:12px;gap:10px;align-items:flex-start;flex-direction:column}.actions{width:100%}button{padding:9px 11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">P</div><div>PUD Studio<small>AI game maker · browser edition</small></div></div><div class="actions"><button id="exampleBtn">Load example</button><button id="saveBtn">Save on this device</button><button id="downloadBtn">Download index.pud</button><button class="primary" id="runBtn">▶ Run game</button></div></header>
+<main>
+<section class="panel"><div class="panel-head"><strong>index.pud</strong><span class="hint">PUD project source</span></div><div class="editor-wrap"><textarea id="source" spellcheck="false" aria-label="PUD source code"></textarea><div class="editor-foot"><span id="lineCount">Ready</span><span>JSON-based PUD v1</span></div></div><div class="help">PUD v1 uses a readable JSON game description. Edit the player, objects, colours and level layout, then select <code>Run game</code>. Use the arrow keys or WASD to move.</div></section>
+<section class="panel"><div class="panel-head"><strong>Live game preview</strong><span class="status"><span class="dot"></span><span id="state">Ready to run</span></span></div><div class="preview-area"><div class="screen"><div class="screen-top"><span id="gameTitle">Untitled game</span><span>16:9 · Canvas runtime</span></div><canvas id="game" width="960" height="540" aria-label="Game preview"></canvas></div><div class="controls"><button id="restartBtn">↻ Restart</button><button id="pauseBtn">Ⅱ Pause</button><button id="fullscreenBtn">⛶ Fullscreen</button></div><div class="message" id="message" role="status">Load the example or edit index.pud, then run your game.</div></div><div class="help">This starter runtime supports a player, collectible items, solid platforms and a goal. Your project source remains in <code>index.pud</code>.</div></section>
+</main>
+<div class="footer"><span>Game Maker AI · PUD language starter project</span><span><a href="https://github.com/Rohansweb-codexamples/Pud">Open the GitHub repository</a></span></div>
+<script>
+const starter={pud:1,title:"Star Collector",screen:{width:960,height:540,background:"#111c35"},player:{x:80,y:420,width:34,height:42,speed:5,color:"#65e6b2"},platforms:[{x:0,y:490,width:960,height:50,color:"#263b5c"},{x:210,y:390,width:190,height:18,color:"#405b82"},{x:510,y:315,width:190,height:18,color:"#405b82"},{x:760,y:410,width:140,height:18,color:"#405b82"}],collectibles:[{x:290,y:350,radius:13,color:"#ffc45e"},{x:590,y:275,radius:13,color:"#ffc45e"},{x:820,y:365,radius:13,color:"#ffc45e"}],goal:{x:885,y:425,width:42,height:65,color:"#ff865c"}};
+const source=document.querySelector("#source"),canvas=document.querySelector("#game"),ctx=canvas.getContext("2d"),message=document.querySelector("#message"),state=document.querySelector("#state"),title=document.querySelector("#gameTitle");
+let config=structuredClone(starter),player={},items=[],keys={},running=false,paused=false,won=false,raf=0;
+function say(t){message.textContent=t}
+function count(){document.querySelector("#lineCount").textContent=source.value.split("\n").length+" lines · "+source.value.length+" characters"}
+function loadExample(){source.value=JSON.stringify(starter,null,2);count();run()}
+function parse(){let v;try{v=JSON.parse(source.value)}catch(e){throw new Error("PUD syntax error: "+e.message)}if(v.pud!==1)throw new Error("This editor supports PUD version 1. Add \"pud\": 1.");if(!v.player||!Array.isArray(v.platforms)||!Array.isArray(v.collectibles)||!v.goal)throw new Error("A PUD v1 game needs player, platforms, collectibles and goal.");return v}
+function reset(){player={...config.player};items=config.collectibles.map(x=>({...x,got:false}));won=false;paused=false;running=true;document.querySelector("#pauseBtn").textContent="Ⅱ Pause";draw();state.textContent="Running";say("Game running. Collect every star and reach the orange goal.");}
+function run(){try{config=parse();canvas.width=config.screen?.width||960;canvas.height=config.screen?.height||540;title.textContent=config.title||"Untitled game";reset();cancelAnimationFrame(raf);tick()}catch(e){state.textContent="Needs fixing";say(e.message)}}
+function rect(o,color){ctx.fillStyle=color||o.color||"#fff";ctx.fillRect(o.x,o.y,o.width,o.height)}
+function draw(){let s=config.screen||{};ctx.fillStyle=s.background||"#111c35";ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#ffffff12";for(let x=0;x<canvas.width;x+=48)for(let y=0;y<canvas.height;y+=48)ctx.fillRect(x,y,1,1);
+(config.platforms||[]).forEach(p=>{rect(p);ctx.fillStyle="#ffffff18";ctx.fillRect(p.x,p.y,p.width,3)});
+items.forEach(c=>{if(c.got)return;ctx.beginPath();ctx.arc(c.x,c.y,c.radius||12,0,Math.PI*2);ctx.fillStyle=c.color||"#ffc45e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;});
+const g=config.goal;rect(g);ctx.fillStyle="#fff";ctx.font="bold 14px system-ui";ctx.fillText("GOAL",g.x-3,g.y-9);
+rect(player);ctx.fillStyle="#102033";ctx.fillRect(player.x+7,player.y+11,5,5);ctx.fillRect(player.x+22,player.y+11,5,5);
+ctx.fillStyle="#fff";ctx.font="bold 16px system-ui";ctx.fillText("Stars: "+items.filter(x=>x.got).length+" / "+items.length,20,30);
+if(won){ctx.fillStyle="#07101dcc";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 48px system-ui";ctx.fillText("LEVEL COMPLETE!",canvas.width/2,canvas.height/2);ctx.font="18px system-ui";ctx.fillText("You collected every star.",canvas.width/2,canvas.height/2+38);ctx.textAlign="left";}
+}
+function overlap(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y}
+function update(){if(!running||paused||won)return;const speed=player.speed||5;let ox=player.x,oy=player.y;if(keys.ArrowLeft||keys.a)player.x-=speed;if(keys.ArrowRight||keys.d)player.x+=speed;if(keys.ArrowUp||keys.w)player.y-=speed;if(keys.ArrowDown||keys.s)player.y+=speed;player.x=Math.max(0,Math.min(canvas.width-player.width,player.x));player.y=Math.max(0,Math.min(canvas.height-player.height,player.y));
+for(const p of config.platforms){if(overlap(player,p)){player.x=ox;player.y=oy;break}}
+for(const c of items){if(!c.got){const b={x:c.x-c.radius,y:c.y-c.radius,width:c.radius*2,height:c.radius*2};if(overlap(player,b))c.got=true}}
+if(items.every(x=>x.got)&&overlap(player,config.goal)){won=true;state.textContent="Completed";say("Level complete! You collected every star.");}
+}
+function tick(){update();draw();if(running&&!paused)raf=requestAnimationFrame(tick)}
+document.querySelector("#runBtn").onclick=run;document.querySelector("#exampleBtn").onclick=loadExample;document.querySelector("#restartBtn").onclick=()=>{try{config=parse();reset();cancelAnimationFrame(raf);tick()}catch(e){say(e.message)}};
+document.querySelector("#pauseBtn").onclick=()=>{paused=!paused;document.querySelector("#pauseBtn").textContent=paused?"▶ Resume":"Ⅱ Pause";state.textContent=paused?"Paused":"Running";if(!paused)tick()};
+document.querySelector("#fullscreenBtn").onclick=()=>{const el=document.querySelector(".screen");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+document.querySelector("#saveBtn").onclick=()=>{localStorage.setItem("pud-studio-source",source.value);say("Project saved in this browser on this device.")};
+document.querySelector("#downloadBtn").onclick=()=>{const blob=new Blob([source.value],{type:"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="index.pud";a.click();URL.revokeObjectURL(url);say("Downloaded index.pud.")};
+source.addEventListener("input",count);window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys[e.key]=true});window.addEventListener("keyup",e=>keys[e.key]=false);
+const saved=localStorage.getItem("pud-studio-source");source.value=saved||JSON.stringify(starter,null,2);count();try{config=parse();title.textContent=config.title;draw()}catch(e){say(e.message)}
+</script>
+</body></html>
