@@ -1,0 +1,69 @@
+## PUDScript 2.0 project source
+game "Meteor Dash"
+screen 960 540 "#101827"
+let score = 0
+
+player pilot {
+  at 70 430
+  size 34 42
+  speed 5
+  jump 12
+  color "#63e6be"
+}
+
+platform ground {
+  at 0 490
+  size 960 50
+  color "#263b5c"
+}
+
+platform launch_pad {
+  at 185 405
+  size 170 18
+  color "#405b82"
+}
+
+platform sky_bridge {
+  at 445 330
+  size 180 18
+  color "#405b82"
+}
+
+platform final_step {
+  at 710 405
+  size 150 18
+  color "#405b82"
+}
+
+collectible crystal_one {
+  at 250 365
+  radius 13
+  color "#65e6ff"
+}
+
+collectible crystal_two {
+  at 515 290
+  radius 13
+  color "#65e6ff"
+}
+
+collectible crystal_three {
+  at 770 365
+  radius 13
+  color "#65e6ff"
+}
+
+goal portal {
+  at 885 425
+  size 42 65
+  color "#ff865c"
+}
+
+on collect {
+  add score 1
+  message "Crystal collected!"
+}
+
+on win {
+  message "You escaped the meteor field!"
+}
