@@ -26,10 +26,3 @@ Run `node tests/pudscript.test.cjs`. GitHub Actions runs this test suite on push
 
 ## Project storage
 Each game should be saved in its own folder under `projects/<game-slug>/`, with its `index.pud`, browser build and README. Do not overwrite existing projects without permission.
-
-
-## AI assistant connection
-
-PUD Studio includes an embedded **Ask PUD AI** panel in the main editor. Its secure server endpoint is `api/assistant.js`; setup and deployment instructions are in [AI-CONNECTION.md](./AI-CONNECTION.md).
-
-The Game Maker AI plugin is the ChatGPT-side connection to this same repository. In ChatGPT, it can retrieve and update PUD Studio files and game projects through the connected GitHub integration. Both sides use this repository as their shared project source.
