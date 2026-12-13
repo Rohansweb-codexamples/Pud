@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Meteor Dash</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#26365c 0,#101827 55%,#080d18 100%);color:#f4f7ff;display:grid;place-items:center;padding:18px}.shell{width:min(100%,1050px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}.eyebrow{color:#72e7db;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}.title{font-size:clamp(25px,5vw,42px);font-weight:900;letter-spacing:-.05em;margin:2px 0}.stats{display:flex;gap:9px}.stat{background:#18243a;border:1px solid #344766;border-radius:14px;padding:9px 14px;min-width:82px;text-align:center}.stat small{display:block;color:#9eafc9;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.stat strong{font-size:20px}.stage{position:relative;border:1px solid #526b91;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #0009;background:#101827}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08111edb;backdrop-filter:blur(7px);padding:22px;text-align:center}.panel{max-width:470px}.panel h2{font-size:clamp(28px,5vw,46px);margin:0 0 10px;letter-spacing:-.04em}.panel p{color:#c1cee1;line-height:1.6;margin:0 0 20px}.primary{border:0;border-radius:999px;padding:13px 27px;background:linear-gradient(100deg,#63e6be,#64b5ff);color:#071522;font-weight:900;font-size:15px;cursor:pointer}.hint{color:#9eafc9;text-align:center;font-size:13px;margin:13px 0 0}.touch{display:none;justify-content:space-between;gap:12px;margin-top:12px}.pad{display:flex;gap:10px}.touch button{width:64px;height:54px;border-radius:15px;border:1px solid #526b91;background:#1a2a43;color:white;font-size:22px;font-weight:800;touch-action:none}@media(max-width:700px){body{padding:10px}.touch{display:flex}header{align-items:flex-end}.stat{min-width:65px;padding:7px 9px}.stat strong{font-size:17px}} 
+</style></head>
+<body><main class="shell">
+<header><div><div class="eyebrow">PUD ARCADE • PLATFORM CHALLENGE</div><div class="title">METEOR DASH</div></div><div class="stats"><div class="stat"><small>Crystals</small><strong id="score">0 / 3</strong></div><div class="stat"><small>Best</small><strong id="best">0</strong></div></div></header>
+<section class="stage"><canvas id="game" width="960" height="540" aria-label="Meteor Dash game"></canvas><div class="overlay" id="overlay"><div class="panel"><div class="eyebrow">MISSION 01</div><h2 id="headline">Escape the meteor field</h2><p id="intro">Leap across the floating platforms, collect all three energy crystals and reach the glowing portal. Avoid the falling meteors.</p><button class="primary" id="start">START RUN</button></div></div></section>
+<div class="touch"><div class="pad"><button data-key="left" aria-label="Move left">←</button><button data-key="right" aria-label="Move right">→</button></div><button data-key="jump" aria-label="Jump">↑</button></div>
+<p class="hint">Keyboard: A / D or ← / → to move · Space / W / ↑ to jump · R to restart</p>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),headline=document.getElementById('headline'),intro=document.getElementById('intro'),start=document.getElementById('start');
+const W=960,H=540,keys={left:false,right:false,jump:false},platforms=[{x:0,y:490,w:960,h:50},{x:185,y:405,w:170,h:18},{x:445,y:330,w:180,h:18},{x:710,y:405,w:150,h:18}],crystals=[{x:250,y:365,taken:false},{x:515,y:290,taken:false},{x:770,y:365,taken:false}],portal={x:885,y:425,w:42,h:65};
+let player,meteors,score,frame,running,won,raf,best=Number(localStorage.getItem('meteorDashBest')||0);bestEl.textContent=best;
+function reset(){player={x:70,y:440,w:30,h:42,vx:0,vy:0,ground:false,face:1};meteors=[];score=0;frame=0;won=false;crystals.forEach(c=>c.taken=false);updateScore()}
+function updateScore(){scoreEl.textContent=score+' / 3'}
+function startGame(){reset();running=true;overlay.style.display='none';cancelAnimationFrame(raf);loop()}
+function end(success){running=false;won=success;if(success&&score===3){best=Math.max(best,score);localStorage.setItem('meteorDashBest',best);bestEl.textContent=best}headline.textContent=success?'Portal reached!':'Run ended';intro.textContent=success?'You cleared the meteor field and escaped with '+score+' of 3 crystals. Ready for another run?':'A meteor caught you. Keep moving, collect the crystals and try again.';start.textContent='PLAY AGAIN';overlay.style.display='grid'}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function spawnMeteor(){const x=80+Math.random()*800;meteors.push({x,y:-28,r:12+Math.random()*10,vy:2.8+Math.random()*2,vx:(Math.random()-.5)*1.2})}
+function update(){frame++;const accel=.72;player.vx=keys.left?-4.6:keys.right?4.6:player.vx*.78;player.vx=Math.max(-4.6,Math.min(4.6,player.vx));if(keys.jump&&player.ground){player.vy=-12.8;player.ground=false}player.vy=Math.min(13,player.vy+.58);player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx));const oldY=player.y;player.y+=player.vy;player.ground=false;for(const p of platforms){if(player.vy>=0&&oldY+player.h<=p.y+5&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.ground=true}}
+if(frame%72===0)spawnMeteor();meteors.forEach(m=>{m.y+=m.vy;m.x+=m.vx});meteors=meteors.filter(m=>m.y<H+40);for(const m of meteors){const near={x:m.x-m.r,y:m.y-m.r,w:m.r*2,h:m.r*2};if(hit(player,near)){end(false);return}}
+for(const c of crystals){if(!c.taken&&Math.hypot(player.x+player.w/2-c.x,player.y+player.h/2-c.y)<29){c.taken=true;score++;updateScore()}}
+if(hit(player,portal)&&score===3){end(true);return}if(player.y>H+60)end(false)}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#111c35');g.addColorStop(1,'#172c43');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<85;i++){const x=(i*137)%W,y=(i*71)%430;ctx.fillStyle='rgba(190,220,255,'+(.18+(i%4)*.12)+')';ctx.fillRect(x,y,2,2)}
+ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#7e9fc7';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(i*190+50,100+(i%3)*35,55,0,Math.PI*2);ctx.fill()}ctx.restore();
+platforms.forEach((p,i)=>{ctx.fillStyle=i===0?'#263b5c':'#405b82';rounded(p.x,p.y,p.w,p.h,7);ctx.fillStyle='#7ea3cf';rounded(p.x,p.y,p.w,4,3)});
+crystals.forEach(c=>{if(c.taken)return;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(frame*.025);ctx.shadowBlur=22;ctx.shadowColor='#65e6ff';ctx.fillStyle='#65e6ff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(12,0);ctx.lineTo(0,15);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()});
+ctx.save();ctx.shadowBlur=26;ctx.shadowColor='#ff865c';ctx.strokeStyle='#ff9b76';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(portal.x,portal.y,portal.w,portal.h,18);ctx.stroke();ctx.fillStyle='#ff865c33';ctx.fill();ctx.restore();
+meteors.forEach(m=>{ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#ff6a50';ctx.fillStyle='#ff865c';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd0a3';ctx.lineWidth=3;ctx.stroke();ctx.restore()});
+ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#63e6be';ctx.fillStyle='#63e6be';rounded(player.x,player.y,player.w,player.h,8);ctx.fillStyle='#102238';rounded(player.x+(player.face>0?18:5),player.y+10,6,6,3);ctx.fillStyle='#b5fff0';rounded(player.x+6,player.y+player.h-5,18,5,2);ctx.restore();
+ctx.fillStyle='#eaf4ff';ctx.font='bold 16px system-ui';ctx.fillText('COLLECT 3 CRYSTALS  •  REACH THE PORTAL',24,32)}
+function loop(){if(!running)return;update();draw();raf=requestAnimationFrame(loop)}
+function key(e,down){const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')keys.left=down;if(k==='arrowright'||k==='d')keys.right=down;if(k==='arrowup'||k==='w'||k===' ')keys.jump=down;if(down&&k==='r')startGame()}
+addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});start.addEventListener('click',startGame);reset();draw();
+})();
+</script></body></html>
