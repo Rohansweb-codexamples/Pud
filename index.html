@@ -63,33 +63,4 @@ source.addEventListener("input",count);window.addEventListener("keydown",e=>{if(
 const saved=localStorage.getItem("pud-studio-source");source.value=saved||JSON.stringify(starter,null,2);count();try{config=parse();title.textContent=config.title;draw()}catch(e){say(e.message)}
 </script>
 
-<style>
-#pud-ai-launch{position:fixed;right:22px;bottom:22px;z-index:20;background:linear-gradient(135deg,#ffb45d,#f07845);color:#21150d;border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 10px 35px #0008}
-#pud-ai{position:fixed;right:22px;bottom:82px;z-index:19;width:min(420px,calc(100vw - 28px));height:min(610px,calc(100vh - 115px));background:#101a2d;border:1px solid #3a4c69;border-radius:18px;box-shadow:0 25px 90px #000b;display:none;grid-template-rows:auto 1fr auto auto;color:#edf3ff;overflow:hidden}
-#pud-ai.open{display:grid}#pud-ai header{position:static;height:auto;padding:14px;background:#15223a;border-bottom:1px solid #30405b;display:flex;flex-direction:row;align-items:center}
-#pud-ai header b{font-size:14px}#pud-ai header span{font-size:11px;color:#9aabc6}#pud-ai-close{margin-left:auto}
-#pud-ai-log{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.pud-ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 13px;border-radius:13px;background:#1a2942;font-size:13px;line-height:1.5;max-width:94%}.pud-ai-msg.user{align-self:flex-end;background:#563c2c}.pud-ai-msg.assistant{align-self:flex-start}
-#pud-ai-input{margin:0 12px 10px;width:calc(100% - 24px);min-height:82px;resize:vertical;background:#080f1d;color:#fff;border:1px solid #354765;border-radius:10px;padding:11px;font:13px/1.5 system-ui}
-#pud-ai-actions{padding:0 12px 12px;display:flex;gap:8px}#pud-ai-actions button{flex:1}#pud-ai-note{padding:7px 13px;color:#8fa2c0;font-size:10px}
-</style>
-<button id="pud-ai-launch" type="button">Ask PUD AI</button>
-<section id="pud-ai" aria-label="PUD AI assistant">
-<header><div><b>PUD AI Assistant</b><br><span>Build games with your current project</span></div><button id="pud-ai-close" type="button">Close</button></header>
-<div id="pud-ai-log"><div class="pud-ai-msg assistant">Hi! I can help design and code your game. Open a PUD project and tell me what you want to change.</div></div>
-<textarea id="pud-ai-input" placeholder="Describe the game or change you want..."></textarea>
-<div id="pud-ai-actions"><button id="pud-ai-send" class="primary" type="button">Send</button><button id="pud-ai-apply" type="button">Use code in editor</button><button id="pud-ai-save" type="button">Save to GitHub</button></div>
-<div id="pud-ai-note">Requires the PUD AI backend to be deployed and configured.</div>
-</section>
-<script>
-(()=>{const panel=document.getElementById('pud-ai'),log=document.getElementById('pud-ai-log'),input=document.getElementById('pud-ai-input');let history=[],latestCode='';
-const endpoint=window.PUD_ASSISTANT_ENDPOINT||'/api/assistant';
-function msg(text,who='assistant'){const el=document.createElement('div');el.className='pud-ai-msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight}
-document.getElementById('pud-ai-launch').onclick=()=>panel.classList.add('open');document.getElementById('pud-ai-close').onclick=()=>panel.classList.remove('open');
-document.getElementById('pud-ai-send').onclick=async()=>{const text=input.value.trim();if(!text)return;input.value='';msg(text,'user');const editor=document.getElementById('source');const code=editor?.value||'';history.push({role:'user',content:text});const btn=document.getElementById('pud-ai-send');btn.disabled=true;btn.textContent='Thinking…';try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages:history,project:{path:'projects/untitled/index.pud',code}})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Assistant request failed');latestCode=data.code||'';history.push({role:'assistant',content:data.reply||'Done.'});msg(data.reply||'Done.');if(latestCode)msg('I have prepared updated PUDScript code. Select “Use code in editor” to apply it.');}catch(e){msg('Connection error: '+e.message+' — check that the backend is deployed and PUD_ASSISTANT_ENDPOINT points to it.')}finally{btn.disabled=false;btn.textContent='Send'}};
-document.getElementById('pud-ai-save').onclick=async()=>{const editor=document.getElementById('source')||document.getElementById('src');if(!editor){msg('Open a project editor first.');return}const code=editor.value;const slug=(document.getElementById('gameTitle')?.textContent||'my-game').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')||'my-game';const btn=document.getElementById('pud-ai-save');btn.disabled=true;try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',project:{slug,code}})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Save failed');msg('Saved '+data.path+' to GitHub.');}catch(e){msg('GitHub save error: '+e.message)}finally{btn.disabled=false}};
-document.getElementById('pud-ai-apply').onclick=()=>{if(!latestCode){msg('There is no generated code to apply yet.');return}const editor=document.getElementById('source')||document.getElementById('src');if(!editor){msg('Open the PUDScript playground to apply generated code.');return}editor.value=latestCode;editor.dispatchEvent(new Event('input',{bubbles:true}));msg('Updated code placed in the editor. Run/compile it to preview.');};
-input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('pud-ai-send').click()}});
-})();
-</script>
 </body></html>
